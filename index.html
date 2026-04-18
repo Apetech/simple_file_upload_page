@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>Bestand Upload naar n8n</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f5f7fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      width: 400px;
+      text-align: center;
+    }
+    input, button {
+      margin-top: 15px;
+      width: 100%;
+      padding: 10px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .status {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Upload bestand</h2>
+  <p>PDF, TXT of CSV</p>
+
+  <input type="file" id="fileInput" accept=".pdf,.txt,.csv">
+
+  <button onclick="uploadFile()">Upload</button>
+
+  <div class="status" id="status"></div>
+</div>
+
+<script>
+async function uploadFile() {
+  const fileInput = document.getElementById("fileInput");
+  const status = document.getElementById("status");
+
+  if (!fileInput.files.length) {
+    status.innerText = "❌ Selecteer eerst een bestand";
+    return;
+  }
+
+  const file = fileInput.files[0];
+
+  const formData = new FormData();
+  formData.append("data", file); // verandert van "file" in "data"
+
+  status.innerText = "⏳ Uploaden...";
+
+  try {
+    const response = await fetch("https://192.168.2.8/webhook/upload", {
+      method: "POST",
+      body: formData
+    });
+
+    if (response.ok) {
+      status.innerText = "✅ Upload succesvol!";
+    } else {
+      status.innerText = "❌ Fout bij upload";
+    }
+
+  } catch (error) {
+    status.innerText = "❌ Netwerk fout";
+  }
+}
+</script>
+
+</body>
+</html>
